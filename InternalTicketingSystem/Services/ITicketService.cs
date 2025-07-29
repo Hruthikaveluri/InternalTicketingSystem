@@ -1,0 +1,18 @@
+﻿using InternalTicketingSystem.DTOs;
+
+
+namespace InternalTicketingSystem.Services
+{
+    public interface ITicketService
+    {
+        public TicketCreateResponseDTO AddTicket(TicketDTO ticket);
+
+        public List<TicketDTO> GetTicketByUserID(int ID);
+
+        public TicketDTO GetTicketByTicketID(int ID);
+
+        public TicketDTO UpdateTicket(TicketDTO ticket,int id);
+
+        public int DeleteTicket(int ID);     
+    }
+}
