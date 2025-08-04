@@ -1,103 +1,95 @@
-﻿using Microsoft.EntityFrameworkCore;
-using InternalTicketingSystem.DTOs;
-using InternalTicketingSystem.Models;
-using InternalTicketingSystem.Repositories;
+﻿using AutoMapper;
+using InternalTicketingSystem.Controllers;
 using InternalTicketingSystem.Data;
 using InternalTicketingSystem.Mappers;
-using AutoMapper;
+using InternalTicketingSystem.Models;
+using InternalTicketingSystem.Repositories;
+using InternalTicketingSystem.Exceptions;
+using Microsoft.EntityFrameworkCore;
+using System.Net.Sockets;
+using InternalTicketingSystem.DTOs.Ticket;
+using InternalTicketingSystem.DTOs;
 
 namespace InternalTicketingSystem.Services
 {
     public class TicketService:ITicketService
     {
-        private readonly AppDbContext _appDbContext;
         private readonly IGenericRepository<Ticket> _genericRepository;
         private readonly IMapper _mappers;
         private readonly IUserService _userService;
+        private ILogger<TicketService> _logger;
+        private readonly ITeamService _teamService;
 
-        public TicketService(IGenericRepository<Ticket> repository, AppDbContext appDbContext, IMapper mappers, IUserService userService)
+        public TicketService(IGenericRepository<Ticket> repository,  IMapper mappers, IUserService userService,ITeamService teamService, ILogger<TicketService> logger)  
         {
-            _appDbContext = appDbContext;
             _genericRepository = repository;
             _mappers = mappers;
             _userService = userService;
+            _logger = logger;
+            _teamService = teamService;
         }
 
         public TicketCreateResponseDTO AddTicket(TicketDTO ticketDto)
         {
-            var assgine = _appDbContext.users.FirstOrDefault(u => u.Name == ticketDto.Assignee);
-            var creator=_appDbContext.users.FirstOrDefault(u=>u.Name==ticketDto.Creator);
-            if (assgine == null)
-                throw new Exception("Assignee not found.");
-            if (creator == null)
-                throw new Exception("creator not found.");
-
-            var ticket = new Ticket
+            var assigne = _userService.GetUserByName(ticketDto.Assignee);
+            var creator=_userService.GetUserByName(ticketDto.Creator);
+            if (assigne == null || creator == null)
             {
-                Title = ticketDto.Title,
-                Description = ticketDto.Description,
-                Status = ticketDto.Status,
-                Priority = ticketDto.Priority,
-                CreatedDate = ticketDto.CreatedDate,
-                AssigneeId = assgine.UserId,
-                CreatorId = creator.UserId,
-                Category = ticketDto.Category,
-                TeamName = ticketDto.TeamName,
-                Creator = creator,
-                Assignee = assgine,
-            };
-            try
-            {
-                _genericRepository.AddRecord(ticket);
-            }
-            catch (Exception ex)
-            {
-                // Log inner exception details
-                Console.WriteLine("ERROR: " + ex.Message);
-                if (ex.InnerException != null)
-                    Console.WriteLine("INNER: " + ex.InnerException.Message);
-                throw;
+                _logger.LogWarning("Assignee or Creator not found. Assignee: {Assignee}, Creator: {Creator}", ticketDto.Assignee, ticketDto.Creator);
+                throw new Exception("Invalid user(s) provided.");
             }
 
+            var team = _teamService.GetAllTeams().FirstOrDefault(t => t.TeamName.ToLower() == ticketDto.TeamName.ToLower());
+
+            if (team == null)
+            {
+                throw new Exception("Invalid team name provided.");
+            }
+
+            // 2. Check if creator belongs to this team
+            //if (creator.TeamId != team.TeamId)
+            //{
+            //    throw new Exception("Creator does not belong to the provided team.");
+            //}
+
+
+            var ticket_entity = _mappers.Map<Ticket>(ticketDto);
+            ticket_entity.CreatorId = creator.UserId;
+            ticket_entity.AssigneeId = assigne.UserId;
+            _genericRepository.AddRecord(ticket_entity);
+
+            _logger.LogInformation("Ticket created with ID {TicketId}", ticket_entity.TicketId);
 
             return new TicketCreateResponseDTO
             {
-                TicketId = ticket.TicketId,
+                TicketId = ticket_entity.TicketId,
                 Message = "Ticket created successfully"
             };
         }
 
-        public List<TicketDTO> GetTicketByUserID(int id)
+        public List<TicketDTO> GetTicketsByUserID(int id)
         {
+            // Check if user exists
+            var user = _userService.GetByUserID(id);
+            if (user == null)
+            {
+                _logger.LogWarning("User with ID {UserId} not found", id);
+                throw new EntityNotFoundException($"User with ID {id} not found.");
+            }
+
             // Get tickets where the user is either the creator 
             var tickets = _genericRepository.GetAllRecords()
                 .Where(t => t.CreatorId == id).ToList();
 
-            var result = new List<TicketDTO>();
-
+            _logger.LogInformation("Found {Count} tickets for UserID {UserId}", tickets.Count, id);
             foreach (var ticket in tickets)
             {
                 // Fetch related users
                 var assignee = _userService.GetByUserID(ticket.AssigneeId);
                 var creator = _userService.GetByUserID(ticket.CreatorId);
-
-                var dto = new TicketDTO
-                {
-                    Title = ticket.Title,
-                    Description = ticket.Description,
-                    Status = ticket.Status,
-                    Priority = ticket.Priority,
-                    CreatedDate = ticket.CreatedDate,
-                    Creator = creator.Name,
-                    Assignee = assignee.Name,
-                    Category = ticket.Category,
-                    TeamName = ticket.TeamName
-                };
-
-                result.Add(dto);
             }
-
-            return result;
+            var response = _mappers.Map<List<TicketDTO>>(tickets);
+            return response;
         }
 
 
@@ -105,50 +97,100 @@ namespace InternalTicketingSystem.Services
         {
             var ticket = _genericRepository.GetRecordByID(id);
 
-            if (ticket == null) return null;
+            if (ticket == null)
+            {
+                _logger.LogWarning("Ticket with ID {Id} not found", id);
+                throw new EntityNotFoundException($"Ticket with ID {id} not found.");
+            }
+
+            _logger.LogInformation("Ticket with ID {Id} retrieved successfully", id);
 
             var Assignee=_userService.GetByUserID(ticket.AssigneeId);
             var Creator=_userService.GetByUserID(ticket.CreatorId);
 
-            var dto = new TicketDTO
-            {
-                Title = ticket.Title,
-                Description = ticket.Description,
-                Status = ticket.Status,
-                Priority = ticket.Priority,
-                CreatedDate = ticket.CreatedDate,
-                Creator=ticket.Creator.Name,
-                Assignee = ticket.Assignee.Name, // converting User object to Name string
-                Category = ticket.Category,
-                TeamName = ticket.TeamName
-            };
-
-            return dto;
+            var response = _mappers.Map<TicketDTO>(ticket);
+            return response;
         }
 
 
 
         public TicketDTO UpdateTicket(TicketDTO ticket, int id)
         {
+
+            // Check if the ticket exists first
+            var existingTicket = _genericRepository.GetRecordByID(id);
+
+            if (existingTicket == null)
+            {
+                throw new EntityNotFoundException($"Ticket with ID {id} not found.");
+            }
+
             var creatorUser = _userService.GetUserByName(ticket.Creator);
             var assigneeUser = _userService.GetUserByName(ticket.Assignee);
 
             if (creatorUser == null || assigneeUser == null)
+            {
+                _logger.LogError("Invalid user(s) provided. Creator: {Creator}, Assignee: {Assignee}", ticket.Creator, ticket.Assignee);
                 throw new Exception("Invalid user(s) provided.");
+            }
+
 
             var req_entity = _mappers.Map<Ticket>(ticket);
             req_entity.CreatorId = creatorUser.UserId;
             req_entity.AssigneeId = assigneeUser.UserId;
-            req_entity.TicketId = id;
+            req_entity.TicketId = id; 
 
             var result = _genericRepository.UpdateRecord(req_entity);
+            _logger.LogInformation("Ticket with ID {Id} updated successfully", id);
             return _mappers.Map<TicketDTO>(result);
         }
 
         public int DeleteTicket(int id)
         {
+            var existingTicket = _genericRepository.GetRecordByID(id);
+            if (existingTicket == null)
+            {
+                throw new EntityNotFoundException($"User with ID {id} not found.");
+            }
             return _genericRepository.DeleteRecord(id);
         }
+
+        public TicketDashboardDTO GetUserTicketOverview(int userId)
+        {
+            var tickets = _genericRepository
+                .GetAllRecords()
+                .Where(t => t.CreatorId == userId)
+                .ToList();
+
+            var today = DateTime.Today;
+
+            var overview = new TicketDashboardDTO
+            {
+                OverdueTasks = tickets.Count(t => t.CreatedDate < today && t.Status != "Closed"),
+                TicketsDueToday = tickets.Count(t => t.CreatedDate.Date == today),
+                OpenTickets = tickets.Count(t => t.Status == "Open"),
+                TicketsOnHold = tickets.Count(t => t.Status == "On Hold"),
+                UnassignedTickets = tickets.Count(t => t.AssigneeId == 0),
+                AllTickets = tickets.Count(),
+
+                PriorityBreakdown = tickets
+                    .Where(t => t.Status != "Closed")
+                    .GroupBy(t => t.Priority)
+                    .ToDictionary(g => g.Key, g => g.Count()),
+
+                StatusBreakdown = tickets
+                    .GroupBy(t => t.Status)
+                    .ToDictionary(g => g.Key, g => g.Count()),
+
+                CategoryBreakdown = tickets
+                    .Where(t => t.Status == "Open" || t.Status == "Pending")
+                    .GroupBy(t => t.Category)
+                    .ToDictionary(g => g.Key, g => g.Count())
+            };
+
+            return overview;
+        }
+
 
     }
 }

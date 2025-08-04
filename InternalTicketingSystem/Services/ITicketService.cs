@@ -1,4 +1,5 @@
 ﻿using InternalTicketingSystem.DTOs;
+using InternalTicketingSystem.DTOs.Ticket;
 
 
 namespace InternalTicketingSystem.Services
@@ -7,12 +8,14 @@ namespace InternalTicketingSystem.Services
     {
         public TicketCreateResponseDTO AddTicket(TicketDTO ticket);
 
-        public List<TicketDTO> GetTicketByUserID(int ID);
+        public List<TicketDTO> GetTicketsByUserID(int ID);
 
         public TicketDTO GetTicketByTicketID(int ID);
 
         public TicketDTO UpdateTicket(TicketDTO ticket,int id);
 
-        public int DeleteTicket(int ID);     
+        public int DeleteTicket(int ID);
+
+        public TicketDashboardDTO GetUserTicketOverview(int userId);
     }
 }

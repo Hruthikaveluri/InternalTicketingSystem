@@ -1,0 +1,206 @@
+﻿{
+
+  "Routes": [
+
+    {
+
+      "DownstreamPathTemplate": "/api/Ticket",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/Ticket",
+
+      "UpstreamHttpMethod": [ "POST" ]
+
+    },
+
+    {
+
+      "DownstreamPathTemplate": "/api/Ticket/{id}",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/Ticket/{id}",
+
+      "UpstreamHttpMethod": [ "GET", "PUT", "DELETE" ]
+
+    },
+    {
+
+      "DownstreamPathTemplate": "/api/Ticket/User/{id}",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/Ticket/user/{id}",
+
+      "UpstreamHttpMethod": [ "GET" ]
+
+    },
+
+    {
+
+      "DownstreamPathTemplate": "/api/User",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/User",
+
+      "UpstreamHttpMethod": [ "GET" ]
+
+    },
+    {
+
+      "DownstreamPathTemplate": "/api/User/register",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/User/register",
+
+      "UpstreamHttpMethod": [ "POST" ]
+
+    },
+    {
+
+      "DownstreamPathTemplate": "/api/User/login",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/User/login",
+
+      "UpstreamHttpMethod": [ "POST" ]
+
+    },
+   
+
+    {
+
+      "DownstreamPathTemplate": "/api/Team",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/Team",
+
+      "UpstreamHttpMethod": [ "GET", "POST" ]
+
+    },
+
+    {
+
+      "DownstreamPathTemplate": "/api/Ticket/Overview/User/{id}",
+
+      "DownstreamScheme": "https",
+
+      "DownstreamHostAndPorts": [
+
+        {
+
+          "Host": "localhost",
+
+          "Port": 7021
+
+        }
+
+      ],
+
+      "UpstreamPathTemplate": "/Ticket/Overview/User/{id}",
+
+      "UpstreamHttpMethod": [ "GET" ]
+
+    }
+
+
+  ],
+
+  "GlobalConfiguration": {
+
+    "BaseUrl": "https://localhost:7180"
+
+  }
+
+}
+
+ 

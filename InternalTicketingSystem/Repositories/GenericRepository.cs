@@ -42,10 +42,20 @@ namespace InternalTicketingSystem.Repositories
 
         public T UpdateRecord(T entity)
         {
+            var existing = _dbSet.Local.FirstOrDefault(e =>
+                _appDbContext.Entry(e).Property("TicketId").CurrentValue.Equals(
+                _appDbContext.Entry(entity).Property("TicketId").CurrentValue));
+
+            if (existing != null)
+            {
+                _appDbContext.Entry(existing).State = EntityState.Detached;
+            }
+
             _dbSet.Update(entity);
             _appDbContext.SaveChanges();
             return entity;
         }
+
 
         public int DeleteRecord(int id)
         {

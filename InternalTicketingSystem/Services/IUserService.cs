@@ -1,4 +1,4 @@
-﻿using InternalTicketingSystem.DTOs;
+﻿using InternalTicketingSystem.DTOs.User;
 using InternalTicketingSystem.Models;
 namespace InternalTicketingSystem.Services
 {

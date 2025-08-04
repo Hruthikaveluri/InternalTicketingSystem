@@ -63,11 +63,16 @@ namespace InternalTicketingSystem.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("TicketId");
 
                     b.HasIndex("AssigneeId");
 
                     b.HasIndex("CreatorId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Ticket");
                 });
@@ -86,30 +91,52 @@ namespace InternalTicketingSystem.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TeamName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
 
                     b.HasKey("UserId");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("TeamId");
+
                     b.ToTable("UserDetails");
+                });
+
+            modelBuilder.Entity("Teams", b =>
+                {
+                    b.Property<int>("TeamId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TeamId"));
+
+                    b.Property<string>("TeamName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("TeamId");
+
+                    b.ToTable("teams");
                 });
 
             modelBuilder.Entity("InternalTicketingSystem.Models.Ticket", b =>
                 {
                     b.HasOne("InternalTicketingSystem.Models.User", "Assignee")
-                        .WithMany("Tickets")
+                        .WithMany()
                         .HasForeignKey("AssigneeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("InternalTicketingSystem.Models.User", "Creator")
@@ -118,6 +145,10 @@ namespace InternalTicketingSystem.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("InternalTicketingSystem.Models.User", null)
+                        .WithMany("Tickets")
+                        .HasForeignKey("UserId");
+
                     b.Navigation("Assignee");
 
                     b.Navigation("Creator");
@@ -125,7 +156,23 @@ namespace InternalTicketingSystem.Migrations
 
             modelBuilder.Entity("InternalTicketingSystem.Models.User", b =>
                 {
+                    b.HasOne("Teams", "Team")
+                        .WithMany("Users")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("InternalTicketingSystem.Models.User", b =>
+                {
                     b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("Teams", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

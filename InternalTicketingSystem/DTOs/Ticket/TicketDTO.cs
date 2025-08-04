@@ -1,10 +1,11 @@
 ﻿using InternalTicketingSystem.Models;
 using System.ComponentModel.DataAnnotations;
 
-namespace InternalTicketingSystem.DTOs
+namespace InternalTicketingSystem.DTOs.Ticket
 {
     public class TicketDTO
     {
+        public int? TicketId { get; set; }
         public string Title { get; set; }
 
         [Required]
@@ -23,6 +24,6 @@ namespace InternalTicketingSystem.DTOs
         public string Category { get; set; }
         [Required]
         public string TeamName { get; set; }
-
+       
     }
 }

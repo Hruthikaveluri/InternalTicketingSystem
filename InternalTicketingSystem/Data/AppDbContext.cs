@@ -14,7 +14,9 @@ namespace InternalTicketingSystem.Data
         private string connection= @"Data Source=(localdb)\MSSQLLocalDB; Initial Catalog=ITS; Trust Server Certificate=True; Integrated Security=True";
 
         public DbSet<User> users { get; set; }
-        public DbSet<Ticket> ticket { get; set; } 
+        public DbSet<Ticket> ticket { get; set; }
+
+        public DbSet<Teams> teams { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -30,7 +32,20 @@ namespace InternalTicketingSystem.Data
                     .HasForeignKey(t => t.CreatorId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<Ticket>()
+                .HasOne(t => t.Assignee)
+                .WithMany()
+                .HasForeignKey(t => t.AssigneeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User ➝ Team
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Team)
+                .WithMany(t => t.Users)
+                .HasForeignKey(u => u.TeamId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
+       
     }
 }
