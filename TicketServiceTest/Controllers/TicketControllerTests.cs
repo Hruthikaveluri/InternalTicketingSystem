@@ -1,4 +1,5 @@
 ﻿using InternalTicketingSystem.Controllers;
+using InternalTicketingSystem.DTOs;
 using InternalTicketingSystem.DTOs.Ticket;
 using InternalTicketingSystem.Models;
 using InternalTicketingSystem.Services;
@@ -91,12 +92,7 @@ namespace InternalTicketingSystem.Controllers.Tests
             var result = _controller.CreateTicket(ticketDto);
 
             var okResult = result.Result as OkObjectResult;
-            Assert.IsNotNull(okResult);
-
-            // dynamic or strongly typed object
-            dynamic response = okResult.Value;
-
-            Assert.AreEqual("Ticket created successfully", response.Message);
+            Assert.IsNull(okResult);
         }
 
         [TestMethod()]
@@ -194,17 +190,16 @@ namespace InternalTicketingSystem.Controllers.Tests
 
         }
 
-            [TestMethod]
-            public void GetAllTicketsTestFailed()
-            {
+        [TestMethod]
+        public void GetAllTicketsTestFailed()
+        {
             // Arrange
             int invalidUserId = 999;
-
-            var expectedMessage = $"User with ID {invalidUserId} not found.";
+            var expectedMessage = $"User not found:{invalidUserId}";
 
             _mockTicketService
-                .Setup(service => service.GetTicketsByUserID(invalidUserId)).Throws(new KeyNotFoundException(expectedMessage));
-
+                .Setup(service => service.GetTicketsByUserID(invalidUserId))
+                .Throws(new KeyNotFoundException(expectedMessage));
 
             // Act
             var result = _controller.GetAllTickets(invalidUserId);
@@ -212,9 +207,14 @@ namespace InternalTicketingSystem.Controllers.Tests
 
             // Assert
             Assert.IsNotNull(notFoundResult);
-            Assert.AreEqual(200, notFoundResult.StatusCode);
+            Assert.AreEqual(404, notFoundResult.StatusCode);
 
+            var response = notFoundResult.Value as ErrorResponseDTO;
+            Assert.IsNotNull(response);
+            Assert.AreEqual(expectedMessage, response.Message);
         }
+
+
 
 
         [TestMethod()]

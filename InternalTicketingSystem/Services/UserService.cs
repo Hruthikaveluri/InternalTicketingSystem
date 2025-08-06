@@ -132,7 +132,7 @@ namespace InternalTicketingSystem.Services
             //var users = _userRepository.GetAllRecords();
 
             var users = _context.users
-                       .Include(u => u.Team)  // ✅ Eager load Team
+                       .Include(u => u.Team)  
                        .ToList();
 
             if (users == null || users.Count == 0)

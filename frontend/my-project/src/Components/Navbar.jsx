@@ -1,32 +1,33 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Navbar = () => {
-  return (
-    <nav className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 shadow-lg text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo or Brand */}
-          <div className="flex items-center">
-            <span className="text-xl font-bold tracking-wide">Ticketing System</span>
-          </div>
+  const navigate = useNavigate();
+  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
 
-          {/* Actions */}
-          <div className="hidden md:flex items-center space-x-4">
-            <Link
-              to="/"
-              className="bg-white text-indigo-600 font-semibold px-4 py-2 rounded hover:bg-gray-100 transition"
-            >
-              Login
-            </Link>
-            <Link
-              to="/register"
-              className="bg-indigo-500 hover:bg-indigo-400 text-white px-4 py-2 rounded transition"
-            >
-              Register
-            </Link>
-          </div>
-        </div>
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate('/');
+  };
+
+  return (
+    <nav className="bg-blue-600 text-white font-semibold px-6 py-4 shadow-md flex justify-between items-center">
+     {/* / className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-md transition duration-300" */}
+      <h1 className="text-xl font-bold">Ticketing System</h1>
+      <div className="flex space-x-6 items-center">
+        {!isLoggedIn ? (
+          <>
+            <Link to="/" className="hover:text-indigo-400">Login</Link>
+            <Link to="/register" className="hover:text-indigo-400">Register</Link>
+          </>
+        ) : (
+          <button
+            onClick={handleLogout}
+            className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md font-semibold text-white transition duration-300"
+          >
+            Logout
+          </button>
+        )}
       </div>
     </nav>
   );

@@ -35,7 +35,7 @@ namespace InternalTicketingSystem.Repositories
             return _dbSet.ToList();
         }
 
-        public T GetRecordByID(int id)
+        public T  GetRecordByID(int id)
         {
             return _dbSet.Find(id);
         }

@@ -1,8 +1,7 @@
 ﻿namespace InternalTicketingSystem.DTOs
 {
-    public class TicketCreateResponseDTO
+    public class ErrorResponseDTO
     {
-        public int TicketId { get; set; }
         public string Message { get; set; }
     }
 }

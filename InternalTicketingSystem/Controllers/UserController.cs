@@ -27,7 +27,7 @@ namespace InternalTicketingSystem.Controllers
         }
 
         [HttpPost("login")]
-        public IActionResult Login (UserLoginDTO userLoginDTO)
+        public IActionResult LoginUser (UserLoginDTO userLoginDTO)
         {
             
                 var authResponse = _userService.LoginUser(userLoginDTO);

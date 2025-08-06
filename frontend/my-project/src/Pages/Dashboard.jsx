@@ -49,11 +49,6 @@ function Dashboard() {
   const handleCreateTicket = () => navigate('/create-ticket');
   const handleOverview = () => navigate('/ticket-overview');
 
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate('/');
-  };
-
   const handleDelete = async (ticketId) => {
     if (!window.confirm('Are you sure you want to delete this ticket?')) return;
 
@@ -75,17 +70,12 @@ function Dashboard() {
           <h1 className="text-3xl font-bold">
             Welcome, <span className="text-indigo-400">{userName}</span>
           </h1>
-          <button
-            onClick={handleLogout}
-            className="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-md transition duration-300"
-          >
-            Logout
-          </button>
         </header>
 
         {/* Search Box */}
         <div className="mb-6 flex flex-col md:flex-row md:justify-between md:items-center space-y-4 md:space-y-0 md:space-x-4">
           <input
+          id="search-input"
             type="text"
             placeholder="Search by Ticket ID"
             value={searchId}
@@ -93,6 +83,7 @@ function Dashboard() {
             className="w-full md:w-2/3 p-3 rounded-md text-white shadow-inner focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <button
+          id="search-button"
             onClick={handleSearch}
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-md transition duration-300"
           >

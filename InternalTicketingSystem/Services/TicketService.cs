@@ -8,7 +8,6 @@ using InternalTicketingSystem.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Net.Sockets;
 using InternalTicketingSystem.DTOs.Ticket;
-using InternalTicketingSystem.DTOs;
 
 namespace InternalTicketingSystem.Services
 {
@@ -46,11 +45,22 @@ namespace InternalTicketingSystem.Services
                 throw new Exception("Invalid team name provided.");
             }
 
-            // 2. Check if creator belongs to this team
-            //if (creator.TeamId != team.TeamId)
-            //{
-            //    throw new Exception("Creator does not belong to the provided team.");
-            //}
+            bool isDuplicate = _genericRepository.GetAllRecords().Any(t =>
+                t.Title == ticketDto.Title &&
+                t.Description == ticketDto.Description &&
+                t.CreatorId == creator.UserId &&
+                t.AssigneeId == assigne.UserId &&
+                t.TeamName.Equals(ticketDto.TeamName, StringComparison.OrdinalIgnoreCase) &&
+                t.Priority == ticketDto.Priority &&
+                t.Category == ticketDto.Category &&
+                t.Status == ticketDto.Status
+            );
+
+            if (isDuplicate)
+            {
+                _logger.LogWarning("Duplicate ticket detected for title '{Title}' by creator ID {CreatorId}", ticketDto.Title, creator.UserId);
+                throw new Exception("A similar ticket already exists.");
+            }
 
 
             var ticket_entity = _mappers.Map<Ticket>(ticketDto);
@@ -105,10 +115,13 @@ namespace InternalTicketingSystem.Services
 
             _logger.LogInformation("Ticket with ID {Id} retrieved successfully", id);
 
-            var Assignee=_userService.GetByUserID(ticket.AssigneeId);
-            var Creator=_userService.GetByUserID(ticket.CreatorId);
-
+            var Assignee = _userService.GetByUserID(ticket.AssigneeId);
+            var Creator = _userService.GetByUserID(ticket.CreatorId);
+            
             var response = _mappers.Map<TicketDTO>(ticket);
+
+            response.Creator = Creator.Name;
+            response.Assignee = Assignee.Name;
             return response;
         }
 

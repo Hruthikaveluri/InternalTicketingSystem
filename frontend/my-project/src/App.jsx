@@ -4,6 +4,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { BrowserRouter } from 'react-router-dom';
 import AppRoutes from './Routes/AppRoutes'; // adjust path if needed
 import Navbar from './Components/Navbar';   // adjust path if needed
+import "./index.css"
 
 const App = () => {
   return (
@@ -14,5 +15,6 @@ const App = () => {
     </BrowserRouter>
   );
 };
+
 
 export default App;

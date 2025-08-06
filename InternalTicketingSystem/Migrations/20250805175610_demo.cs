@@ -5,7 +5,7 @@
 namespace InternalTicketingSystem.Migrations
 {
     /// <inheritdoc />
-    public partial class AddedEntities : Migration
+    public partial class demo : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

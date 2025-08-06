@@ -46,6 +46,7 @@ function Login() {
       localStorage.setItem('userId', response.data.userId);
       localStorage.setItem('userName', response.data.userName);
       alert("Login successful!");
+      localStorage.setItem("isLoggedIn", "true");
       navigate('/dashboard');
     } catch (err) {
       if (err.response?.status === 500) {
@@ -68,7 +69,7 @@ function Login() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email Field */}
           <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
+            <label className="block text-sm font-medium text-gray-700" htmlFor='email'>Email</label>
             <input
              id ="email"
               type="text"
@@ -84,7 +85,7 @@ function Login() {
 
           {/* Password Field */}
           <div>
-            <label className="block text-sm font-medium text-gray-700">Password</label>
+            <label className="block text-sm font-medium text-gray-700" htmlFor='password'>Password</label>
             <input
              id="password"
               type="password"

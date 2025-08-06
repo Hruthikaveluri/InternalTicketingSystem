@@ -1,6 +1,0 @@
-@InternalTicketingSystem_HostAddress = http://localhost:5165
-
-GET {{InternalTicketingSystem_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

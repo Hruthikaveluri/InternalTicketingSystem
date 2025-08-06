@@ -1,6 +1,6 @@
 ﻿using InternalTicketingSystem.Data;
-using InternalTicketingSystem.DTOs.Ticket;
 using InternalTicketingSystem.DTOs;
+using InternalTicketingSystem.DTOs.Ticket;
 using InternalTicketingSystem.Exceptions;
 using InternalTicketingSystem.Models;
 using InternalTicketingSystem.Services;
@@ -26,29 +26,52 @@ namespace InternalTicketingSystem.Controllers
         [HttpPost]
         public ActionResult<TicketCreateResponseDTO> CreateTicket([FromBody] TicketDTO ticketDTO)
         {
+            try
+            {
                 var result = _ticketService.AddTicket(ticketDTO);
                 _logger.LogInformation("Ticket Added Successfully: {result}", JsonSerializer.Serialize(result));
                 return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
         }
 
         [HttpGet("{id}")]
         public ActionResult<TicketDTO> GetTicketByID(int id)
         {
-                var ticket = _ticketService.GetTicketByTicketID(id);
-                _logger.LogInformation("Ticket found with ID: {id}", id);
-                return Ok(ticket);
-            
+            var ticket = _ticketService.GetTicketByTicketID(id);
+
+            if (ticket == null)
+            {
+                _logger.LogWarning("Ticket not found with ID: {id}", id);
+                return NotFound(new { Message = $"Ticket with ID {id} not found." });
+            }
+
+            _logger.LogInformation("Ticket found with ID: {id}", id);
+            return Ok(ticket);
         }
+
 
 
         [HttpGet("user/{id}")]
         public ActionResult<List<TicketDTO>> GetAllTickets(int id)
         {
+            try
+            {
                 var tickets = _ticketService.GetTicketsByUserID(id);
                 _logger.LogInformation("Found {count} tickets for UserID: {id}", tickets.Count, id);
                 return Ok(tickets);
-            
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning("User not found: {id}", id);
+                return NotFound(new ErrorResponseDTO { Message = ex.Message });
+            }
+
         }
+
 
         [HttpPut("{id}")]
         public ActionResult<TicketDTO> UpdateTicket([FromBody] TicketDTO ticketDto, int id)
@@ -68,7 +91,7 @@ namespace InternalTicketingSystem.Controllers
         }
 
         [HttpGet("Overview/User/{Id}")]
-        public ActionResult<TicketDashboardDTO> GetTicketOverview(int userId)
+        public ActionResult<TicketDashboardDTO> GetTicketOverview([FromRoute(Name = "Id")] int userId)
         {
             try
             {

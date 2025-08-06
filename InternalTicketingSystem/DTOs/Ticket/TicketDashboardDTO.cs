@@ -1,4 +1,4 @@
-﻿namespace InternalTicketingSystem.DTOs
+﻿namespace InternalTicketingSystem.DTOs.Ticket
 {
     public class TicketDashboardDTO
     {

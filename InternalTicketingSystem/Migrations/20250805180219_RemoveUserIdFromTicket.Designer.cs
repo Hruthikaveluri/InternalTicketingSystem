@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace InternalTicketingSystem.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250802201933_migration1")]
-    partial class migration1
+    [Migration("20250805180219_RemoveUserIdFromTicket")]
+    partial class RemoveUserIdFromTicket
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -94,7 +94,7 @@ namespace InternalTicketingSystem.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Password")
                         .IsRequired()
@@ -106,6 +106,9 @@ namespace InternalTicketingSystem.Migrations
                     b.HasKey("UserId");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Name")
                         .IsUnique();
 
                     b.HasIndex("TeamId");

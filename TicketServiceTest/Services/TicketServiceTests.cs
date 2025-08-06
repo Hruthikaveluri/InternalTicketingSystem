@@ -1,182 +1,216 @@
-﻿//using AutoMapper;
-//using Castle.Core.Logging;
-//using InternalTicketingSystem.Data;
-//using InternalTicketingSystem.Models;
-//using InternalTicketingSystem.Repositories;
-//using InternalTicketingSystem.Services;
-//using Microsoft.AspNetCore.Http.HttpResults;
-//using Microsoft.EntityFrameworkCore;
-//using Microsoft.VisualStudio.TestTools.UnitTesting;
-//using Moq;
-//using Microsoft.Extensions.Logging;
-//using System.Collections.Generic;
-//using System.Linq;
-//using InternalTicketingSystem.DTOs.Ticket;
-//using InternalTicketingSystem.DTOs.User;
+﻿using AutoMapper;
+using InternalTicketingSystem.DTOs;
+using InternalTicketingSystem.DTOs.Team;
+using InternalTicketingSystem.DTOs.Ticket;
+using InternalTicketingSystem.DTOs.User;
+using InternalTicketingSystem.Exceptions;
+using InternalTicketingSystem.Mappers;
+using InternalTicketingSystem.Models;
+using InternalTicketingSystem.Repositories;
+using InternalTicketingSystem.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Logging;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-//namespace InternalTicketingSystem.Services.Tests
-//{
-//    [TestClass()]
-//    public class TicketServiceTests
-//    {
-//        private Mock<IGenericRepository<Ticket>> _ticketRepoMock;
-//        private Mock<IUserService> _userServiceMock;
-//        private Mock<IMapper> _mapperMock;
-//        private TicketService _ticketService;
-//        private Mock<ILogger<TicketService>> _loggerMock;
+namespace InternalTicketingSystem.Services.Tests
+{
+    [TestClass]
+    public class TicketServiceTests
+    {
+        private Mock<IGenericRepository<Ticket>> _ticketRepoMock;
+        private Mock<IUserService> _userServiceMock;
+        private Mock<ITeamService> _teamServiceMock;
+        private Mock<ILogger<TicketService>> _loggerMock;
+        private Mock<IMapper> _mapperMock;
+        private TicketService _ticketService;
 
-//        [TestInitialize]
-//        public void Setup()
-//        {
-//            _ticketRepoMock = new Mock<IGenericRepository<Ticket>>();
-//            _userServiceMock = new Mock<IUserService>();
-//            _mapperMock = new Mock<IMapper>();
-
-
-//            _ticketService = new TicketService(
-//            _ticketRepoMock.Object,
-//            _mapperMock.Object,
-//            _userServiceMock.Object,
-//            _loggerMock.Object
-//            );
-//        }
-
-//        [TestMethod()]
-//        public void AddTicketTest()
-//        {
-//            var creator = new User { UserId = 1, Name = "John" };
-//            var assignee = new User { UserId = 2, Name = "Alice" };
-
-//            _userServiceMock.Setup(s => s.GetUserByName("John")).Returns(creator);
-//            _userServiceMock.Setup(s => s.GetUserByName("Alice")).Returns(assignee);
-
-//            var ticketDto = new TicketDTO
-//            {
-//                Title = "Bug",
-//                Description = "Fix login bug",
-//                Status = "Open",
-//                Priority = "High",
-//                CreatedDate = System.DateTime.Now,
-//                Assignee = "Alice",
-//                Creator = "John",
-//                Category = "Bug",
-//                TeamName = "Dev Team"
-//            };
-
-//            // Act
-//            var result = _ticketService.AddTicket(ticketDto);
-
-//            Assert.IsNotNull(result);
-//            Assert.AreEqual("Ticket created successfully", result.Message);
-
-//            //Assert.Fail();
-//        }
-
-//        [TestMethod()]
-//        public void GetTicketByUserIDTest()
-//        {
-//            //Arrange
-//            _userServiceMock.Setup(s => s.GetByUserID(1)).Returns(new UserDTO { Name = "John" });
-//            _userServiceMock.Setup(s => s.GetByUserID(2)).Returns(new UserDTO { Name = "Alice" });
-//            var tickets = new List<Ticket>
-//                {
-//                new Ticket
-//                {
-//                    TicketId = 1,
-//                    Title = "Bug",
-//                    Description = "Issue",
-//                    CreatorId = 1,
-//                    AssigneeId = 2,
-//                    CreatedDate = System.DateTime.Now,
-//                    Status = "Open",
-//                    Priority = "Medium",
-//                    Category = "Bug",
-//                    TeamName = "Backend"
-//                }
-//            };
-
-//            _ticketRepoMock.Setup(r => r.GetAllRecords()).Returns(tickets);
+        [TestInitialize]
+        public void Setup()
+        {
+            _ticketRepoMock = new Mock<IGenericRepository<Ticket>>();
+            _userServiceMock = new Mock<IUserService>();
+            _teamServiceMock = new Mock<ITeamService>();
+            _loggerMock = new Mock<ILogger<TicketService>>(); // ✅ Added logger mock
+            _mapperMock = new Mock<IMapper>();
 
 
-//            var result = _ticketService.GetTicketsByUserID(1);
 
-//            Assert.AreEqual(1, result.Count);
-//            Assert.AreEqual("Bug", result[0].Title);
+            // ✅ Now pass all required dependencies to the TicketService constructor
+            _ticketService = new TicketService(
+                _ticketRepoMock.Object,
+                _mapperMock.Object,
+                _userServiceMock.Object,
+                _teamServiceMock.Object,
+                _loggerMock.Object
+            );
+        }
 
-//        }
+        public void AddTicketTest()
+        {
+            // Arrange
+            var ticketDto = new TicketDTO
+            {
+                Title = "Sample Ticket",
+                Description = "This is a sample description.",
+                Creator = "creatorUser",
+                Assignee = "assigneeUser",
+                TeamName = "Development",
+                Priority = "High",
+                Category = "Bug",
+                Status = "Open",
+                CreatedDate = DateTime.Parse("2025-08-10")
+            };
 
-//        [TestMethod()]
-//        public void GetTicketByTicketIDTest()
-//        {
-//            _userServiceMock.Setup(s => s.GetByUserID(1)).Returns(new UserDTO { Name = "John" });
-//            _userServiceMock.Setup(s => s.GetByUserID(2)).Returns(new UserDTO { Name = "Alice" });
-//            var ticket = new Ticket
-//            {
-//                TicketId = 1,
-//                Title = "Fix crash",
-//                Description = "Crash on save",
-//                CreatorId = 1,
-//                AssigneeId = 2,
-//                Creator = new User { Name = "John" },
-//                Assignee = new User { Name = "Alice" },
-//                CreatedDate = System.DateTime.Now,
-//                Status = "In Progress",
-//                Priority = "High",
-//                Category = "Crash",
-//                TeamName = "API Team"
-//            };
+            var creatorUser = new User { UserId = 1, Name = "creatorUser" };
+            var assigneeUser = new User { UserId = 2, Name = "assigneeUser" };
 
-//            _ticketRepoMock.Setup(r => r.GetRecordByID(1)).Returns(ticket);
+            var teamEntity = new Teams { TeamId = 1, TeamName = "Development" };
+            var teamDTO = new TeamDTO { TeamId = 1, TeamName = "Development" };
 
-//            var result = _ticketService.GetTicketByTicketID(1);
+            var mappedTicket = new Ticket
+            {
+                TicketId = 100,
+                Title = ticketDto.Title,
+                Description = ticketDto.Description,
+                TeamName = ticketDto.TeamName,
+                Priority = ticketDto.Priority,
+                Category = ticketDto.Category,
+                Status = ticketDto.Status,
+                CreatedDate = ticketDto.CreatedDate,
+                CreatorId = creatorUser.UserId,
+                AssigneeId = assigneeUser.UserId
+            };
 
-//            Assert.AreEqual("Fix crash", result.Title);
+            // Setup user service
+            _userServiceMock.Setup(x => x.GetUserByName("creatorUser")).Returns(creatorUser);
+            _userServiceMock.Setup(x => x.GetUserByName("assigneeUser")).Returns(assigneeUser);
 
-//        }
+            // Setup team entity return
+            var teamList = new List<Teams> { teamEntity };
 
-//        [TestMethod()]
-//        public void UpdateTicketTest()
-//        {
+            // Setup mapper to map Teams -> TeamDTO
+            _mapperMock.Setup(m => m.Map<List<TeamDTO>>(teamList)).Returns(new List<TeamDTO> { teamDTO });
 
-//            var dto = new TicketDTO
-//            {
-//                Title = "Fix typo",
-//                Description = "Spelling error",
-//                Status = "Resolved",
-//                Priority = "Low",
-//                CreatedDate = System.DateTime.Now,
-//                Creator = "John",
-//                Assignee = "Alice",
-//                Category = "UI",
-//                TeamName = "UX Team"
-//            };
+            // Setup teamService to return TeamDTO list
+            _teamServiceMock.Setup(x => x.GetAllTeams()).Returns(new List<TeamDTO> { teamDTO });
 
-//            var ticket = new Ticket { TicketId = 2 };
+            // Setup ticket mapping and repository
+            _ticketRepoMock.Setup(x => x.GetAllRecords()).Returns(new List<Ticket>());
+            _mapperMock.Setup(m => m.Map<Ticket>(ticketDto)).Returns(mappedTicket);
+            _ticketRepoMock.Setup(t => t.AddRecord(It.IsAny<Ticket>())).Returns(mappedTicket);
 
-//            _userServiceMock.Setup(s => s.GetUserByName("John")).Returns(new User { UserId = 1 });
-//            _userServiceMock.Setup(s => s.GetUserByName("Alice")).Returns(new User { UserId = 2 });
+            // Act
+            var response = _ticketService.AddTicket(ticketDto);
 
-//            _mapperMock.Setup(m => m.Map<Ticket>(dto)).Returns(ticket);
-//            _mapperMock.Setup(m => m.Map<TicketDTO>(It.IsAny<Ticket>())).Returns(dto);
-
-//            _ticketRepoMock.Setup(r => r.UpdateRecord(It.IsAny<Ticket>())).Returns(ticket);
-
-//            var result = _ticketService.UpdateTicket(dto, 2);
-
-//            Assert.IsNotNull(result);
-//            Assert.AreEqual("Fix typo", result.Title);
+            // Assert
+            Assert.IsNotNull(response);
+            Assert.AreEqual("Ticket created successfully", response.Message);
+            Assert.AreEqual(100, response.TicketId);
+        }
 
 
-//        }
+        [TestMethod]
+        public void DeleteTicketTest()
+        {
+            var ticket = new Ticket { TicketId = 5 };
+            _ticketRepoMock.Setup(r => r.GetRecordByID(5)).Returns(ticket);
+            _ticketRepoMock.Setup(r => r.DeleteRecord(5)).Returns(5);
 
-//        [TestMethod()]
-//        public void DeleteTicketTest()
-//        {
-//            _ticketRepoMock.Setup(r => r.DeleteRecord(1)).Returns(1);
+            var result = _ticketService.DeleteTicket(5);
 
-//            var result = _ticketService.DeleteTicket(1);
+            Assert.AreEqual(5, result);
+        }
 
-//            Assert.AreEqual(1, result);
-//        }
-//    }
-//}
+        //[TestMethod]
+        //[ExpectedException(typeof(EntityNotFoundException))]
+        //public void DeleteTicket_Invalid_Throws()
+        //{
+        //    _ticketRepoMock.Setup(r => r.GetRecordByID(99)).Returns((Ticket)null);
+        //    _ticketService.DeleteTicket(99);
+        //}
+
+        [TestMethod]
+        public void GetUserTicketOverviewTest()
+        {
+            var tickets = new List<Ticket>
+            {
+                new Ticket { Status = "Open", CreatedDate = DateTime.Today, AssigneeId = 1, Priority = "High", Category = "Bug", CreatorId = 1 },
+                new Ticket { Status = "Closed", CreatedDate = DateTime.Today.AddDays(-1), AssigneeId = 2, Priority = "Low", Category = "Task", CreatorId = 1 },
+                new Ticket { Status = "On Hold", CreatedDate = DateTime.Today.AddDays(-3), AssigneeId = 0, Priority = "High", Category = "Feature", CreatorId = 1 }
+            };
+
+            _ticketRepoMock.Setup(r => r.GetAllRecords()).Returns(tickets);
+
+            var result = _ticketService.GetUserTicketOverview(1);
+
+            Assert.AreEqual(3, result.AllTickets);
+            Assert.AreEqual(1, result.OpenTickets);
+            Assert.AreEqual(1, result.TicketsDueToday);
+        }
+
+        [TestMethod]
+        public void GetTicketByTicketIDTest()
+        {
+            // Arrange
+            int ticketId = 1;
+
+            var ticket = new Ticket
+            {
+                TicketId = ticketId,
+                Title = "Login Issue",
+                Description = "Cannot log into the system",
+                CreatorId = 101,
+                AssigneeId = 102,
+                Status = "Open",
+                Priority = "High",
+                CreatedDate = DateTime.Now,
+                Category = "Bug",
+                TeamName = "Dev Team"
+            };
+
+            var creatorUserDto = new UserDTO
+            {
+                Name = "Hruthika",
+                Email = "hruthika@example.com"
+            };
+
+            var assigneeUserDto = new UserDTO
+            {
+                Name = "Charan",
+                Email = "charan@example.com"
+            };
+
+            var mappedDto = new TicketDTO
+            {
+                TicketId = ticket.TicketId,
+                Title = ticket.Title,
+                Description = ticket.Description,
+                Status = ticket.Status,
+                Priority = ticket.Priority,
+                CreatedDate = ticket.CreatedDate,
+                Category = ticket.Category,
+                TeamName = ticket.TeamName
+                // Creator and Assignee will be set after mapping
+            };
+
+            _ticketRepoMock.Setup(r => r.GetRecordByID(ticketId)).Returns(ticket);
+            _userServiceMock.Setup(s => s.GetByUserID(101)).Returns(creatorUserDto);
+            _userServiceMock.Setup(s => s.GetByUserID(102)).Returns(assigneeUserDto);
+            _mapperMock.Setup(m => m.Map<TicketDTO>(ticket)).Returns(mappedDto);
+
+            // Act
+            var response = _ticketService.GetTicketByTicketID(ticketId);
+
+            // Assert
+            Assert.IsNotNull(response);
+            Assert.AreEqual(ticket.TicketId, response.TicketId);
+            Assert.AreEqual("Hruthika", response.Creator);
+            
+        }
+
+    }
+}

@@ -7,6 +7,7 @@ import CreateTicket from '../Pages/CreateTicket';
 import TicketDetails from '../Pages/TicketDetails';
 import UpdateTicket from '../Pages/UpdateTicket';
 import TicketOverview from '../Pages/TicketOverview';
+import ProtectedRoute from '../Components/ProtectedRoute';
 
 function AppRoutes() {
   return (
@@ -14,7 +15,14 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/dashboard" element={<Dashboard />} />
+       <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/create-ticket" element={<CreateTicket />} />
       <Route path="/ticket/:ticketId" element={<TicketDetails />} />
       <Route path="/ticket/edit/:ticketId" element={<UpdateTicket />} />

@@ -1,5 +1,6 @@
 ﻿using InternalTicketingSystem.Data;
 using InternalTicketingSystem.DTOs.Team;
+using InternalTicketingSystem.DTOs.User;
 using InternalTicketingSystem.Models;
 using InternalTicketingSystem.Repositories;
 
@@ -9,6 +10,7 @@ namespace InternalTicketingSystem.Services
     {
         private readonly IGenericRepository<Teams> _teamRepo;
         private readonly AppDbContext _context;
+        
 
         public TeamService(IGenericRepository<Teams> teamRepo, AppDbContext context)
         {
@@ -36,6 +38,12 @@ namespace InternalTicketingSystem.Services
         public List<User> GetUsersByTeamId(int teamId)
         {
             return _context.users.Where(u => u.TeamId == teamId).ToList();
+
+            //var users = _userRepository.GetUsersByTeamId(teamId);
+
+            
+            //var userDTOs = _mapper.Map<List<UserDTO>>(users ?? new List<User>());
+            //return userDTOs;
         }
 
         public List<Ticket> GetTicketsByTeamName(string teamName)

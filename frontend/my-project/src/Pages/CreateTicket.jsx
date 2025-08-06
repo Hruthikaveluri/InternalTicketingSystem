@@ -95,7 +95,7 @@ function CreateTicket() {
         <form onSubmit={handleSubmit} className="space-y-4 text-white">
           {/* Title */}
           <div>
-            <label className="block mb-1">Title</label>
+            <label htmlFor='title' className="block mb-1">Title</label>
             <input
             id="title"
               type="text"
@@ -109,7 +109,7 @@ function CreateTicket() {
 
           {/* Description */}
           <div>
-            <label className="block mb-1">Description</label>
+            <label htmlFor='description' className="block mb-1">Description</label>
             <textarea
             id="description"
               name="description"
@@ -123,7 +123,7 @@ function CreateTicket() {
 
           {/* Status */}
           <div>
-            <label className="block mb-1">Status</label>
+            <label htmlFor='status' className="block mb-1">Status</label>
             <select
              id="status"
               name="status"
@@ -141,7 +141,7 @@ function CreateTicket() {
 
           {/* Priority */}
           <div>
-            <label className="block mb-1">Priority</label>
+            <label htmlFor='priority' className="block mb-1">Priority</label>
             <select
              id="priority"
               name="priority"
@@ -159,7 +159,7 @@ function CreateTicket() {
 
           {/* Category */}
           <div>
-            <label className="block mb-1">Category</label>
+            <label htmlFor='category' className="block mb-1">Category</label>
             <select
             id="category"
               name="category"
@@ -177,7 +177,7 @@ function CreateTicket() {
 
           {/* Team Name */}
           <div>
-            <label className="block mb-1">Team Name</label>
+            <label htmlFor='teamName' className="block mb-1">Team Name</label>
             <select
             id="teamName"
               name="teamName"
@@ -196,7 +196,7 @@ function CreateTicket() {
 
           {/* Assignee */}
           <div>
-            <label className="block mb-1">Assignee</label>
+            <label htmlFor='assignee' className="block mb-1">Assignee</label>
             <select
             id="assignee"
               name="assignee"
@@ -215,8 +215,9 @@ function CreateTicket() {
 
           {/* Creator (Read-Only) */}
           <div>
-            <label className="block mb-1">Creator</label>
+            <label htmlFor='creator' className="block mb-1">Creator</label>
             <input
+            id="creator"
               type="text"
               name="creator"
               value={ticket.creator}

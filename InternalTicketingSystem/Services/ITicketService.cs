@@ -1,5 +1,4 @@
-﻿using InternalTicketingSystem.DTOs;
-using InternalTicketingSystem.DTOs.Ticket;
+﻿using InternalTicketingSystem.DTOs.Ticket;
 
 
 namespace InternalTicketingSystem.Services
